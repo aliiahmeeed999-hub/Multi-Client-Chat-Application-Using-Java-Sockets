@@ -1,0 +1,29 @@
+.root-grid {
+    -fx-background-color: #f4f6f8;
+    -fx-font-family: "Segoe UI", "DejaVu Sans", sans-serif;
+}
+.title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d3557;
+}
+.status {
+    -fx-text-fill: #457b9d;
+    -fx-font-size: 13px;
+}
+.section {
+    -fx-font-weight: bold;
+    -fx-text-fill: #333333;
+}
+#userList .list-cell {
+    -fx-padding: 6 10 6 10;
+    -fx-text-fill: #1b1b1b;
+    -fx-font-size: 14px;
+}
+#userList .list-cell:empty {
+    -fx-background-color: transparent;
+}
+#activityLog {
+    -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
+    -fx-font-size: 12px;
+}
