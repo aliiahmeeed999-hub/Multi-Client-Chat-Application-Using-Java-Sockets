@@ -1,15 +1,15 @@
-import javafx.application.Application;
-import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.stage.Stage;
+import chat.client.config.ClientConfig;
+import chat.client.config.ConfigException;
 
-/** Setup check only: opens an empty window. Replaced in later steps. */
+/** Entry point: java TCPClient [ServerIPAddress PortNumber]. For now it only prints the resolved server. */
 public class TCPClient {
-    public static class Probe extends Application {
-        @Override public void start(Stage stage) {
-            stage.setScene(new Scene(new Label("TCPClient setup OK"), 300, 100));
-            stage.show();
+    public static void main(String[] args) {
+        try {
+            ClientConfig config = ClientConfig.resolve(args);
+            System.out.println("Server: " + config.host() + ":" + config.port());
+        } catch (ConfigException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
         }
     }
-    public static void main(String[] args) { Application.launch(Probe.class, args); }
 }
