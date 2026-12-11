@@ -18,6 +18,7 @@ public class ChatServer {
     private final int requestedPort;
     private final ServerListener listener;
     private final ClientRegistry registry = new ClientRegistry();
+    private final MessageFormatter formatter = new MessageFormatter();
     private final AtomicLong nextId = new AtomicLong(1);
 
     private ServerSocket serverSocket;
@@ -60,7 +61,7 @@ public class ChatServer {
             listener.waitingForClient();
             try {
                 Socket socket = serverSocket.accept();
-                clientExecutor.submit(new ClientHandler(nextId.getAndIncrement(), socket, registry, listener));
+                clientExecutor.submit(new ClientHandler(nextId.getAndIncrement(), socket, registry, formatter, listener));
             } catch (IOException e) {
                 if (running) {
                     listener.error("Accepting connections failed: " + e.getMessage());

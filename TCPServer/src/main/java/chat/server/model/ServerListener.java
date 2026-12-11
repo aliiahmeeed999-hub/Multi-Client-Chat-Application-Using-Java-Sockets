@@ -12,6 +12,8 @@ public interface ServerListener {
     void readOnlyClientJoined(long id);
     void userLeft(long id, String username);
     void readOnlyClientLeft(long id);
+    /** A chat message was distributed to all clients; the text is the formatted line. */
+    void messageDistributed(String formattedMessage);
     void error(String message);
     void serverStopped();
 

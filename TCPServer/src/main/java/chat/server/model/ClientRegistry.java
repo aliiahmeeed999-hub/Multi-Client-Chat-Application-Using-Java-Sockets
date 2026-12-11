@@ -26,6 +26,13 @@ public class ClientRegistry {
         return clients.stream().filter(c -> !c.isReadOnly()).map(ClientHandler::username).toList();
     }
 
+    /** Sends one protocol line to every connected client, read-only ones included. */
+    public void broadcast(String line) {
+        for (ClientHandler client : clients) {
+            client.send(line);
+        }
+    }
+
     public void closeAll() {
         for (ClientHandler client : clients) {
             client.close();

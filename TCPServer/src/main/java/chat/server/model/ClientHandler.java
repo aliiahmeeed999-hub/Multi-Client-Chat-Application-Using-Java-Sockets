@@ -1,47 +1,154 @@
 package chat.server.model;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalTime;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Serves one connected client on its own virtual thread. */
+/**
+ * Serves one connected client on its own virtual thread: join handshake, then chat messages,
+ * the USERS request and disconnection, following docs/protocol.md.
+ */
 public class ClientHandler implements Runnable {
     private final long id;
     private final Socket socket;
     private final ClientRegistry registry;
+    private final MessageFormatter formatter;
     private final ServerListener listener;
+    private final AtomicBoolean left = new AtomicBoolean(false);
 
-    public ClientHandler(long id, Socket socket, ClientRegistry registry, ServerListener listener) {
+    private BufferedReader in;
+    private BufferedWriter out;
+    private volatile String username;   // null for a read-only client
+    private volatile boolean registered;
+
+    public ClientHandler(long id, Socket socket, ClientRegistry registry, MessageFormatter formatter, ServerListener listener) {
         this.id = id;
         this.socket = socket;
         this.registry = registry;
+        this.formatter = formatter;
         this.listener = listener;
     }
 
     public long id() { return id; }
 
-    /** Full users have a name; read-only clients do not (the join handshake is added in the next step). */
-    public String username() { return null; }
+    /** The username of a full user, or null for a read-only client. */
+    public String username() { return username; }
 
-    public boolean isReadOnly() { return username() == null; }
+    public boolean isReadOnly() { return username == null; }
 
     @Override
     public void run() {
         System.out.println("[debug] handler thread virtual=" + Thread.currentThread().isVirtual());
-        registry.add(this);
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = in.readLine()) != null) {
-                listener.lineReceived(id, line);
+        try {
+            in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+            if (handshake()) {
+                commandLoop();
             }
         } catch (IOException e) {
-            // the connection ended abruptly: nothing more to read
+            // the client vanished: treated like a disconnection (see leave())
         } finally {
-            registry.remove(this);
+            leave();
+        }
+    }
+
+    /** First line must be JOIN, with or without a username. */
+    private boolean handshake() throws IOException {
+        String first = in.readLine();
+        if (first == null) {
+            return false;
+        }
+        Protocol.Line line = Protocol.parse(first);
+        if (!Protocol.JOIN.equals(line.command())) {
+            send(Protocol.build(Protocol.ERROR, "Expected JOIN as the first message."));
+            return false;
+        }
+        String name = line.argument().trim();
+        username = name.isEmpty() ? null : name;
+        registry.add(this);
+        registered = true;
+        if (isReadOnly()) {
+            send(Protocol.READONLY);
+            listener.readOnlyClientJoined(id);
+        } else {
+            send(Protocol.build(Protocol.WELCOME, name));
+            listener.userJoined(id, name);
+        }
+        return true;
+    }
+
+    private void commandLoop() throws IOException {
+        String raw;
+        while ((raw = in.readLine()) != null) {
+            Protocol.Line line = Protocol.parse(raw);
+            listener.lineReceived(id, raw);
+            switch (line.command()) {
+                case Protocol.MSG -> onMessage(line.argument());
+                case Protocol.USERS -> onUsers();
+                case Protocol.BYE -> {
+                    send(Protocol.BYE);
+                    return;
+                }
+                default -> send(Protocol.build(Protocol.ERROR, "Unknown command."));
+            }
+        }
+    }
+
+    private void onMessage(String text) {
+        if (isReadOnly()) {
+            send(Protocol.build(Protocol.ERROR, "Read-only mode: you cannot send messages."));
+            return;
+        }
+        if (text.isBlank()) {
+            return;
+        }
+        String formatted = formatter.format(username, text, LocalTime.now());
+        registry.broadcast(Protocol.build(Protocol.CHAT, formatted));
+        listener.messageDistributed(formatted);
+    }
+
+    private void onUsers() {
+        if (isReadOnly()) {
+            send(Protocol.build(Protocol.ERROR, "Read-only mode: the user list is not available."));
+            return;
+        }
+        send(Protocol.build(Protocol.USERS, String.join(",", registry.usernames())));
+    }
+
+    /**
+     * Writes one line to this client. Synchronized because several threads may send to the same
+     * client at once (two broadcasts, or a broadcast and a USERS answer).
+     */
+    public synchronized void send(String line) {
+        if (out == null) {
+            return;
+        }
+        try {
+            out.write(line);
+            out.write('\n');
+            out.flush();
+        } catch (IOException e) {
             close();
         }
+    }
+
+    /** Removes the client and reports the departure, once, whatever way the connection ended. */
+    private void leave() {
+        if (left.compareAndSet(false, true) && registered) {
+            registry.remove(this);
+            if (isReadOnly()) {
+                listener.readOnlyClientLeft(id);
+            } else {
+                listener.userLeft(id, username);
+            }
+        }
+        close();
     }
 
     public void close() {
