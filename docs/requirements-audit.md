@@ -38,10 +38,10 @@ Every requirement of `docs/requirements.md` with the code that implements it and
 |---|---|---|
 | D1 Maven source | Done | `mvn clean verify` passed on Windows and from the extracted archive (52 tests). |
 | D2 Executable JARs | Done | Generated with `scripts\package.bat`; JAR contents match a clean build from extracted sources. |
-| D3 Demo video | Done with note | [`AliLamididi_project1_demo.mp4`](AliLamididi_project1_demo.mp4) is a genuine Windows recording (3:41); this exceeds the guide's 3:00 ceiling. |
+| D3 Demo video | Partial | No valid application recording is included. Bandicam attempts captured VS Code rather than the chat application; record and review the foreground app windows. |
 | D4 Class diagram | Done | `docs/uml/class-server.png`, `class-client.png` |
 | D5 Deployment diagram | Done | `docs/uml/deployment.png` |
 | D6 Sequence / use case | Done | `docs/uml/sequence-session.png`, `usecase.png` |
-| D7 GitHub | Partial | No remote is configured; waiting for the intended GitHub repository URL before adding a remote or pushing. |
+| D7 GitHub | Partial | Intended repository URL is known; verify remote state and push without rewriting or overwriting remote history. |
 | D8 Blog post | Optional | Outline in `docs/blog-outline.md`. |
-| D9 Archive | Done locally | `AliLamididi_project1.zip` was extracted and built successfully; submit it on the course platform. |
+| D9 Archive | Partial | The archive was extracted and built successfully, but rebuild it without the invalid recordings. A valid demo video remains outstanding. |

@@ -12,15 +12,16 @@ java -jar TCPClient.jar localhost 3000
 ## Run record
 
 - **Date and environment:** 12 December 2026, Windows, Eclipse Temurin JDK 21.0.13, Maven 3.10.3, JavaFX 21.0.5 dependencies.
+- **Environment refresh:** the long-running Copilot shell initially inherited `JAVA_HOME` for Zulu 22 and a PATH without Maven, even though persistent User and Machine variables point to Temurin 21 and Maven 3.10.3. The extracted build was run with process-level paths set to those installed versions; a fresh user terminal or IDE restart is needed to refresh the inherited shell environment.
 - **Maven:** `mvn clean verify` passed: 30 of 30 server tests and 22 of 22 client tests. `scripts\package.bat` generated `artifacts\TCPServer.jar` and `artifacts\TCPClient.jar`.
 - **Archive and JAR audit:** the final ZIP was extracted into a new temporary directory and built there with `mvn clean verify`; all 52 tests passed. The packaged JAR class contents matched a clean build from the extracted sources.
-- **Windows GUI and communication:** the packaged server and client JARs were run. The recorded demonstration exercised three named clients and a read-only client, broadcast messages via SEND and Enter, `allUsers`, `bye`, `end`, and LEAVE. The server log and online-user list updated as expected.
+- **Windows GUI and communication:** the packaged server and client JARs were run. Three named clients and a read-only client joined; broadcasts via SEND and Enter, `allUsers`, `bye`, `end`, and LEAVE were exercised. The server log, online-user list, read-only banner, received messages, and offline states were verified. This was not captured in a valid screen recording.
 - **External configuration:** server and client properties beside the JARs were changed to port 4000 and tested without recompiling. Console server/client smoke tests and JavaFX JAR launch checks also passed.
-- **Demo length:** the genuine recording is 3:41, exceeding the guide's stated 3:00 ceiling.
+- **Demo video:** no valid recording is included. The MP4 attempts were fully decodable, but frame inspection showed only VS Code, not the application; they are excluded from the submission.
 
 ## How the results were obtained
 
-The Maven build, packaging, JAR checks, and recorded GUI demonstration were run on Windows with JDK 21 and JavaFX 21 dependencies. The server and clients in the demonstration are the packaged applications communicating over TCP.
+The Maven build, packaging, JAR checks, and GUI interactions were run on Windows with JDK 21 and JavaFX 21 dependencies. The server and clients are the packaged applications communicating over TCP. A foreground screen recording remains to be made.
 
 Automated checks: `mvn clean verify` at the repository root runs the JUnit tests of both modules.
 

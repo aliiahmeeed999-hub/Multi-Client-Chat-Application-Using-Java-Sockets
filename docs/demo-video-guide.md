@@ -1,6 +1,8 @@
 # Demo video guide (3 minutes)
 
-The genuine Windows demonstration is recorded as [`AliLamididi_project1_demo.mp4`](./AliLamididi_project1_demo.mp4). It shows the packaged server and four clients, including read-only mode, broadcast messages, `allUsers`, `bye`, `end`, and LEAVE. The file is 3:41; this exceeds the guide's intended 3:00 ceiling, so trim it if the course enforces that limit.
+No valid application demo video is currently included. The file previously named `AliLamididi_project1_demo.mp4` and two subsequent Bandicam attempts were inspected; their frames show the VS Code window, not the chat application, so none should be submitted as a demo. The packaged applications were exercised, but the recording must be made with the chat windows actually visible in the foreground.
+
+Computer Use actions can interact with the JavaFX windows in the background, while Bandicam records the foreground. During recording, keep the relevant application window visible on screen and switch between the server and client windows when the sequence below calls for it. Save the verified result as `docs/AliLamididi_project1_demo.mp4`.
 
 ## 1. Before recording
 
@@ -55,10 +57,12 @@ Optional, to show the window-less server in the walkthrough: `java -jar TCPServe
 **2:55–3:00 – Close**
 "The source, JARs, diagrams and tests are in the repository. Thank you."
 
-## 4. Actual recording status
+## 4. Recording status and final checks
 
-- [x] Packaged JARs were built and launched for the demonstration.
-- [x] Full-screen capture was selected (1920x1200).
-- [x] File saved as `AliLamididi_project1_demo.mp4` and linked from the README.
-- [ ] Runtime at most 3:00: current recording is 3:41; trim it if the course enforces the limit.
-- [ ] Playback reviewed from start to finish.
+- [x] Packaged JARs were built and launched; the server and multiple clients were exercised.
+- [x] Bandicam was configured for full-screen capture at 1920x1200.
+- [ ] Record the actual chat application with its windows visible, following the sequence above.
+- [ ] Keep the final recording within 3:00.
+- [ ] Play the saved MP4 and confirm that it shows the chat application, not the desktop or editor.
+
+The attempted MP4 files were fully decoded but visually showed only VS Code; they are not included in the submission archive. The final video still requires a foreground recording of the application.
