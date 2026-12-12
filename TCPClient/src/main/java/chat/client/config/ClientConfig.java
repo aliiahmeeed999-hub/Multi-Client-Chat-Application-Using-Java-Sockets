@@ -46,9 +46,9 @@ public record ClientConfig(String host, int port) {
 
     public static ClientConfig load() throws ConfigException {
         Properties properties = new Properties();
-        Path external = Path.of(FILE_NAME);
+        Path external = findExternalFile();
         try {
-            if (Files.isRegularFile(external)) {
+            if (external != null) {
                 try (InputStream in = Files.newInputStream(external)) {
                     properties.load(new InputStreamReader(in, StandardCharsets.UTF_8));
                 }
@@ -64,6 +64,29 @@ public record ClientConfig(String host, int port) {
             throw new ConfigException("Cannot read " + FILE_NAME + ": " + e.getMessage());
         }
         return from(properties);
+    }
+
+    /**
+     * The external settings file, if there is one: first in the working directory, then in the folder
+     * that holds the JAR, so double-clicking or starting the JAR from another folder still finds it.
+     */
+    private static Path findExternalFile() {
+        Path inWorkingDirectory = Path.of(FILE_NAME);
+        if (Files.isRegularFile(inWorkingDirectory)) {
+            return inWorkingDirectory;
+        }
+        try {
+            Path location = Path.of(ClientConfig.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            if (Files.isRegularFile(location)) {      // running from a JAR, not from a classes folder
+                Path besideJar = location.resolveSibling(FILE_NAME);
+                if (Files.isRegularFile(besideJar)) {
+                    return besideJar;
+                }
+            }
+        } catch (Exception e) {
+            // location unknown: fall back to the bundled default
+        }
+        return null;
     }
 
     public static ClientConfig from(Properties properties) throws ConfigException {

@@ -11,8 +11,8 @@ import java.util.Properties;
 /**
  * Server settings (address to bind and port), loaded at runtime from server.properties.
  *
- * Lookup order: a server.properties file in the working directory first, so the settings can be
- * changed without recompiling or rebuilding the JAR; then the default bundled inside the application.
+ * Lookup order: server.properties in the working directory, then next to the JAR, so the settings can be
+ * changed without recompiling or rebuilding; finally the default bundled inside the application.
  * This class has no JavaFX dependency.
  */
 public record ServerConfig(String host, int port) {
@@ -22,9 +22,9 @@ public record ServerConfig(String host, int port) {
     /** Loads the configuration from the external file if present, otherwise from the bundled default. */
     public static ServerConfig load() throws ConfigException {
         Properties properties = new Properties();
-        Path external = Path.of(FILE_NAME);
+        Path external = findExternalFile();
         try {
-            if (Files.isRegularFile(external)) {
+            if (external != null) {
                 try (InputStream in = Files.newInputStream(external)) {
                     properties.load(new InputStreamReader(in, StandardCharsets.UTF_8));
                 }
@@ -40,6 +40,29 @@ public record ServerConfig(String host, int port) {
             throw new ConfigException("Cannot read " + FILE_NAME + ": " + e.getMessage());
         }
         return from(properties);
+    }
+
+    /**
+     * The external settings file, if there is one: first in the working directory, then in the folder
+     * that holds the JAR, so double-clicking or starting the JAR from another folder still finds it.
+     */
+    private static Path findExternalFile() {
+        Path inWorkingDirectory = Path.of(FILE_NAME);
+        if (Files.isRegularFile(inWorkingDirectory)) {
+            return inWorkingDirectory;
+        }
+        try {
+            Path location = Path.of(ServerConfig.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            if (Files.isRegularFile(location)) {      // running from a JAR, not from a classes folder
+                Path besideJar = location.resolveSibling(FILE_NAME);
+                if (Files.isRegularFile(besideJar)) {
+                    return besideJar;
+                }
+            }
+        } catch (Exception e) {
+            // location unknown: fall back to the bundled default
+        }
+        return null;
     }
 
     /** Validates the values of an already loaded Properties object. */
