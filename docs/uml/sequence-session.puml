@@ -1,0 +1,40 @@
+@startuml
+title Sequence diagram - one chat session
+skinparam shadowing false
+actor Alice
+participant "ChatClient\n(alice)" as CA
+participant "ClientHandler\n(alice)" as HA
+participant "ClientRegistry" as R
+participant "ClientHandler\n(guest)" as HB
+participant "ChatClient\n(guest, read-only)" as CB
+
+Alice -> CA : Join "alice"
+CA -> HA : JOIN alice
+HA -> R : add(alice)
+HA --> CA : WELCOME alice
+note right of HA : listener.userJoined\n-> "Welcome alice" in the log and the list
+
+CB -> HB : JOIN (no username)
+HB -> R : add(guest)
+HB --> CB : READONLY
+
+Alice -> CA : types "hi" + Enter
+CA -> HA : MSG hi
+HA -> R : broadcast(CHAT [time] alice: hi)
+R --> CA : CHAT [time] alice: hi
+R --> CB : CHAT [time] alice: hi
+
+Alice -> CA : types "allUsers"
+CA -> HA : USERS
+HA --> CA : USERS alice
+note right of HA : only to the requester;\nread-only clients are not listed
+
+CB -> HB : MSG hello (not possible from the UI)
+HB --> CB : ERROR Read-only mode...
+
+Alice -> CA : types "bye" (or LEAVE)
+CA -> HA : BYE
+HA --> CA : BYE
+HA -> R : remove(alice)
+note right of HA : listener.userLeft\n-> removed from the list
+@enduml

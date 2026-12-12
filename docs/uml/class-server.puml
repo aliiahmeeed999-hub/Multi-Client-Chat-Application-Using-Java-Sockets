@@ -1,0 +1,109 @@
+@startuml
+title TCPServer - class diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+class TCPServer {
+  +{static} main(args: String[])
+}
+
+package "chat.server.config" {
+  class ServerConfig <<record>> {
+    +host: String
+    +port: int
+    +{static} load(): ServerConfig
+    +{static} from(p: Properties): ServerConfig
+  }
+  class ConfigException
+}
+
+package "chat.server.model (no JavaFX)" {
+  interface ServerListener {
+    +serverStarted(host, port)
+    +waitingForClient()
+    +userJoined(id, username)
+    +readOnlyClientJoined(id)
+    +userLeft(id, username)
+    +readOnlyClientLeft(id)
+    +messageDistributed(text)
+    +error(message)
+    +serverStopped()
+  }
+  class ChatServer {
+    -host: String
+    -requestedPort: int
+    +start()
+    +stop()
+    +port(): int
+    +registry(): ClientRegistry
+  }
+  class ClientHandler {
+    -id: long
+    -username: String
+    +run()
+    +send(line)
+    +isReadOnly(): boolean
+    +close()
+  }
+  class ClientRegistry {
+    +add(client)
+    +remove(client)
+    +broadcast(line)
+    +usernames(): List<String>
+    +closeAll()
+  }
+  class MessageFormatter {
+    +format(sender, text, time): String
+  }
+  class Protocol <<utility>> {
+    +{static} parse(raw): Line
+    +{static} build(command, argument): String
+    +{static} readLine(in): String
+    +{static} isValidUsername(name): boolean
+  }
+  class ServerMessages <<utility>> {
+    +{static} started(host, port): String
+    +{static} welcome(username): String
+  }
+}
+
+package "chat.server.console" {
+  class ConsoleServerListener
+}
+
+package "chat.server.view (JavaFX)" {
+  class ServerApp {
+    +{static} launchWith(config)
+    +start(stage)
+    +stop()
+  }
+  class UserListCell
+  class UserEntry <<record>> {
+    +id: long
+    +name: String
+  }
+}
+
+TCPServer ..> ServerConfig : loads
+TCPServer ..> ServerApp : launches
+TCPServer ..> ConsoleServerListener : --console
+ServerConfig ..> ConfigException
+ChatServer "1" *-- "1" ClientRegistry
+ChatServer "1" o-- "1" MessageFormatter
+ChatServer --> ServerListener : reports to
+ChatServer ..> ClientHandler : one per connection\n(virtual thread)
+ClientRegistry "1" o-- "*" ClientHandler
+ClientHandler --> ClientRegistry
+ClientHandler --> MessageFormatter
+ClientHandler --> ServerListener
+ClientHandler ..> Protocol
+ConsoleServerListener ..|> ServerListener
+ConsoleServerListener ..> ServerMessages
+ServerApp ..|> ServerListener
+ServerApp ..> ServerMessages
+ServerApp --> ChatServer : starts and stops
+ServerApp "1" o-- "*" UserEntry
+ServerApp ..> UserListCell : cell factory
+UserListCell ..> UserEntry
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+title Deployment diagram - TCP chat
+skinparam shadowing false
+
+node "Server machine" {
+  node "JVM (Java 21)" as SJVM {
+    artifact "TCPServer.jar" as sjar
+  }
+  artifact "server.properties\n(host, port)" as sprops
+}
+
+node "Client machine 1" {
+  node "JVM (Java 21)" as C1JVM {
+    artifact "TCPClient.jar" as c1jar
+  }
+  artifact "client.properties" as c1props
+}
+
+node "Client machine 2" {
+  node "JVM (Java 21)" as C2JVM {
+    artifact "TCPClient.jar" as c2jar
+  }
+  artifact "client.properties" as c2props
+}
+
+node "Client machine n" {
+  node "JVM (Java 21)" as CnJVM {
+    artifact "TCPClient.jar" as cnjar
+  }
+}
+
+sjar .. sprops : reads at start
+c1jar .. c1props : reads at start
+c2jar .. c2props : reads at start
+
+C1JVM -- SJVM : TCP/IP, port 3000\n(line protocol, UTF-8)
+C2JVM -- SJVM : TCP/IP, port 3000
+CnJVM -- SJVM : TCP/IP, port 3000
+@enduml

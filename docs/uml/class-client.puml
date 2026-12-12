@@ -1,0 +1,94 @@
+@startuml
+title TCPClient - class diagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+class TCPClient {
+  +{static} main(args: String[])
+}
+
+package "chat.client.config" {
+  class ClientConfig <<record>> {
+    +host: String
+    +port: int
+    +{static} resolve(args): ClientConfig
+    +{static} load(): ClientConfig
+  }
+  class ConfigException
+}
+
+package "chat.client.model (no JavaFX)" {
+  interface ClientListener {
+    +chatMessage(formattedMessage)
+    +userList(usernames)
+    +serverNotice(text)
+    +disconnected(reason)
+  }
+  class ChatClient {
+    -host: String
+    -port: int
+    +connect(username)
+    +startListening()
+    +send(input)
+    +disconnect()
+    +isReadOnly(): boolean
+    +isConnected(): boolean
+  }
+  class CommandParser <<utility>> {
+    +{static} parse(input): Command
+  }
+  enum Kind {
+    EMPTY
+    MESSAGE
+    ALL_USERS
+    DISCONNECT
+  }
+  class Command <<record>> {
+    +kind: Kind
+    +text: String
+  }
+  class Protocol <<utility>> {
+    +{static} parse(raw): Line
+    +{static} build(command, argument): String
+  }
+}
+
+package "chat.client.console" {
+  class ConsoleClient
+}
+
+package "chat.client.view (JavaFX)" {
+  class ClientApp {
+    +{static} launchWith(config)
+    +start(stage)
+  }
+  class LoginView
+  class ChatView {
+    +addChatMessage(text)
+    +addSystemMessage(text)
+    +showUserList(names)
+    +showOffline(reason)
+  }
+  class ChatLine <<record>> {
+    +kind: ChatLine.Kind
+    +text: String
+  }
+}
+
+TCPClient ..> ClientConfig : resolves
+TCPClient ..> ClientApp : launches
+ClientConfig ..> ConfigException
+ChatClient --> ClientListener : reports to
+ChatClient ..> CommandParser
+ChatClient ..> Protocol
+CommandParser ..> Command : creates
+Command --> Kind
+ConsoleClient ..|> ClientListener
+ConsoleClient --> ChatClient
+ClientApp ..|> ClientListener
+ClientApp --> ChatClient : connects, sends
+ClientApp "1" o-- "1" LoginView
+ClientApp "1" o-- "0..1" ChatView
+ChatView "1" o-- "*" ChatLine
+@enduml

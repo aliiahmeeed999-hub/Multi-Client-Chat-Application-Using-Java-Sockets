@@ -1,0 +1,33 @@
+@startuml
+title Use case diagram
+left to right direction
+skinparam shadowing false
+actor "User" as U
+actor "Read-only user" as G
+actor "Server operator" as O
+
+rectangle "Chat client" {
+  usecase "Join with a username" as UC1
+  usecase "Join without a username" as UC2
+  usecase "Read messages" as UC3
+  usecase "Send a message\n(SEND or Enter)" as UC4
+  usecase "List active users\n(allUsers)" as UC5
+  usecase "Leave\n(end, bye, LEAVE)" as UC6
+}
+rectangle "Chat server" {
+  usecase "Watch the activity log" as UC7
+  usecase "See connected users" as UC8
+  usecase "Start and stop the server" as UC9
+}
+U --> UC1
+U --> UC3
+U --> UC4
+U --> UC5
+U --> UC6
+G --> UC2
+G --> UC3
+G --> UC6
+O --> UC7
+O --> UC8
+O --> UC9
+@enduml
