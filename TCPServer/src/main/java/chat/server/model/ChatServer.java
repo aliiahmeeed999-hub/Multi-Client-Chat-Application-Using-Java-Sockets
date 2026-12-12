@@ -42,7 +42,11 @@ public class ChatServer {
             serverSocket.bind(new InetSocketAddress(host, requestedPort));
         } catch (IOException e) {
             serverSocket.close();
-            throw e;
+            String reason = e.getMessage() == null ? "" : e.getMessage();
+            if (reason.toLowerCase().contains("in use")) {
+                throw new IOException("Port " + requestedPort + " is already in use. Is another server already running?", e);
+            }
+            throw new IOException("Cannot listen on " + host + ":" + requestedPort + ": " + reason, e);
         }
         clientExecutor = Executors.newVirtualThreadPerTaskExecutor();
         running = true;

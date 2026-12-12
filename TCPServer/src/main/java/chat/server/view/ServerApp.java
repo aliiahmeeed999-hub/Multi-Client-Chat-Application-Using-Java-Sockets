@@ -110,7 +110,7 @@ public class ServerApp extends Application implements ServerListener {
             server.start();
         } catch (IOException e) {
             status.setText("Not running");
-            appendLog("ERROR: cannot start the server on port " + pendingConfig.port() + ": " + e.getMessage());
+            appendLog("ERROR: " + e.getMessage());
         }
     }
 

@@ -33,7 +33,7 @@ public class TCPServer {
         try {
             server.start();
         } catch (IOException e) {
-            System.err.println("Cannot start the server on port " + config.port() + ": " + e.getMessage());
+            System.err.println("Cannot start the server: " + e.getMessage());
             System.exit(1);
         }
     }

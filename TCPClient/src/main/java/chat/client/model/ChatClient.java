@@ -5,8 +5,11 @@ import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
@@ -64,6 +67,15 @@ public class ChatClient {
             }
             socket.setSoTimeout(0);
             connected.set(true);
+        } catch (ConnectException e) {
+            closeSocket();
+            throw new IOException("Cannot reach the server at " + host + ":" + port + ". Is it running?", e);
+        } catch (SocketTimeoutException e) {
+            closeSocket();
+            throw new IOException("The server at " + host + ":" + port + " did not answer in time.", e);
+        } catch (UnknownHostException e) {
+            closeSocket();
+            throw new IOException("Unknown server address: " + host, e);
         } catch (IOException e) {
             closeSocket();
             throw e;

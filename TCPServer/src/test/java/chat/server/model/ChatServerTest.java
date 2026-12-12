@@ -128,6 +128,13 @@ class ChatServerTest {
     }
 
     @Test
+    void startingASecondServerOnTheSamePortGivesAReadableError() {
+        ChatServer second = new ChatServer("127.0.0.1", server.port(), new RecordingListener());
+        java.io.IOException e = org.junit.jupiter.api.Assertions.assertThrows(java.io.IOException.class, second::start);
+        assertTrue(e.getMessage().contains("already in use"), e.getMessage());
+    }
+
+    @Test
     void clientsAreServedOnVirtualThreads() throws Exception {
         try (TestClient alice = connect("JOIN alice")) {
             alice.read();

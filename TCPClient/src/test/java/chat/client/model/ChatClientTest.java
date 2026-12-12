@@ -174,6 +174,7 @@ class ChatClientTest {
         int freePort;
         try (ServerSocket s = new ServerSocket(0)) { freePort = s.getLocalPort(); }
         client = new ChatClient("127.0.0.1", freePort, listener);
-        assertThrows(IOException.class, () -> client.connect("alice"));
+        IOException e = assertThrows(IOException.class, () -> client.connect("alice"));
+        assertTrue(e.getMessage().startsWith("Cannot reach the server at 127.0.0.1:" + freePort), e.getMessage());
     }
 }
