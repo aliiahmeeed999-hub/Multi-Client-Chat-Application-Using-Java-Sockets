@@ -40,6 +40,8 @@ On Windows, the project was built with Temurin JDK 21.0.13 and Maven 3.10.3. `mv
 
 The packaged server and clients were launched and exercised on Windows, including multiple named users, read-only mode, broadcasts, `allUsers`, `bye`, `end`, and **LEAVE**. A valid screen recording is not currently included: Bandicam captured the VS Code window rather than the chat application. See [docs/demo-video-guide.md](docs/demo-video-guide.md) for the required foreground recording steps.
 
+The source is published on [GitHub](https://github.com/aliiahmeeed999-hub/Multi-Client-Chat-Application-Using-Java-Sockets) on the `main` branch.
+
 ## Build
 
 On Windows, `scripts\check-environment.bat` checks Java 21, `JAVA_HOME`, Maven and Git first. If an already-open IDE terminal still reports Java 22 or Maven missing, it may have inherited stale process variables; open a fresh terminal or restart the IDE. The persistent User and Machine settings point to Temurin JDK 21 and Maven 3.10.3.

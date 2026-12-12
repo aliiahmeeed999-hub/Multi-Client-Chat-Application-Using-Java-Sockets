@@ -42,6 +42,6 @@ Every requirement of `docs/requirements.md` with the code that implements it and
 | D4 Class diagram | Done | `docs/uml/class-server.png`, `class-client.png` |
 | D5 Deployment diagram | Done | `docs/uml/deployment.png` |
 | D6 Sequence / use case | Done | `docs/uml/sequence-session.png`, `usecase.png` |
-| D7 GitHub | Partial | Intended repository URL is known; verify remote state and push without rewriting or overwriting remote history. |
+| D7 GitHub | Done | Published to `https://github.com/aliiahmeeed999-hub/Multi-Client-Chat-Application-Using-Java-Sockets`; the remote `main` SHA was verified against local `HEAD`. |
 | D8 Blog post | Optional | Outline in `docs/blog-outline.md`. |
 | D9 Archive | Partial | The archive was extracted and built successfully, but rebuild it without the invalid recordings. A valid demo video remains outstanding. |
