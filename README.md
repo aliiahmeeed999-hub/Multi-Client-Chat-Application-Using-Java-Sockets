@@ -34,6 +34,12 @@ A group chat made of a central **server** and any number of **clients**. Clients
 
 JDK 21 and Maven 3.9 or newer. JavaFX 21 is downloaded by Maven.
 
+## Verified build and demonstration
+
+On Windows, the project was built with Temurin JDK 21.0.13 and Maven 3.10.3. `mvn clean verify` passed all 52 tests (30 server, 22 client), and `scripts\package.bat` generated both executable JARs in `artifacts/`. The same build and tests passed from an independently extracted copy of the final archive.
+
+The genuine application demonstration is [AliLamididi_project1_demo.mp4](docs/AliLamididi_project1_demo.mp4). It shows the packaged server and four clients, including read-only mode, messages, `allUsers`, `bye`, `end`, and **LEAVE**. Its runtime is 3:41, longer than the 3:00 ceiling in the demo guide.
+
 ## Build
 
 On Windows, `scripts\check-environment.bat` checks Java 21, `JAVA_HOME`, Maven and Git first.

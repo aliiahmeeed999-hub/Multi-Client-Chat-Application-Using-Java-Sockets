@@ -11,33 +11,35 @@ java -jar TCPClient.jar localhost 3000
 
 ## Run record
 
-- **Date and environment:** 12 December 2026, Linux container, JDK 21.0.13.1, JavaFX 11 (the JavaFX 21 artifacts could not be downloaded), Maven 3.8.7 installed but unable to resolve dependencies.
-- **Maven:** `mvn clean verify` could not be run. The container has no access to Maven Central (name resolution fails for `repo.maven.apache.org`), and an attempt to use the offline Debian Maven repository failed on plugin dependency versions. Steps 1 and 27 are therefore **not executed**.
-- **Substitute for step 1:** both modules compiled with `javac --release 21` and all 52 JUnit tests were run with the JUnit console launcher: 30 of 30 passed in TCPServer and 22 of 22 in TCPClient. This is not a Maven result.
-- **Not verified:** the windows were never run with JavaFX 21; the shaded JARs built by Maven were never produced; nothing was run on Windows or in IntelliJ.
+- **Date and environment:** 12 December 2026, Windows, Eclipse Temurin JDK 21.0.13, Maven 3.10.3, JavaFX 21.0.5 dependencies.
+- **Maven:** `mvn clean verify` passed: 30 of 30 server tests and 22 of 22 client tests. `scripts\package.bat` generated `artifacts\TCPServer.jar` and `artifacts\TCPClient.jar`.
+- **Archive and JAR audit:** the final ZIP was extracted into a new temporary directory and built there with `mvn clean verify`; all 52 tests passed. The packaged JAR class contents matched a clean build from the extracted sources.
+- **Windows GUI and communication:** the packaged server and client JARs were run. The recorded demonstration exercised three named clients and a read-only client, broadcast messages via SEND and Enter, `allUsers`, `bye`, `end`, and LEAVE. The server log and online-user list updated as expected.
+- **External configuration:** server and client properties beside the JARs were changed to port 4000 and tested without recompiling. Console server/client smoke tests and JavaFX JAR launch checks also passed.
+- **Demo length:** the genuine recording is 3:41, exceeding the guide's stated 3:00 ceiling.
 
 ## How the results were obtained
 
-The checks were run on Linux with JDK 21 and JavaFX 11 (the Maven build itself could not be run in that environment, because Maven could not download dependencies). The windows were started for real under a virtual display and driven by a small test program that fills in fields and presses buttons; the server and the other users were real processes talking over TCP. Steps marked "to run on Windows" or "to try by hand" were not run.
+The Maven build, packaging, JAR checks, and recorded GUI demonstration were run on Windows with JDK 21 and JavaFX 21 dependencies. The server and clients in the demonstration are the packaged applications communicating over TCP.
 
 Automated checks: `mvn clean verify` at the repository root runs the JUnit tests of both modules.
 
 | Step | Action | Expected result | Requirement | Result |
 |---|---|---|---|---|
-| 1 | `mvn clean verify` at the root | Both modules build, all tests pass | T8, D1 | Not run here: Maven cannot download dependencies in the build environment. To run on Windows. |
-| 2 | Start the server | Window opens with an activity log and an empty user list; log shows `Server Started` and `Waiting for Client...` | I1, S5 | Pass (window run on Linux, JavaFX 11) |
-| 3 | Start a client | Login screen appears with a username field and a Join button | C1, A4 | Pass (window run on Linux) |
-| 4 | Join as `alice` | Chat screen opens, input and SEND are enabled, status shows `Online` with a green circle; server log shows `Welcome alice`; `alice` appears in the server list | C1, C6, S3, S5 | Pass (window run on Linux, user carol; log line Welcome carol, name in the server list) |
-| 5 | Join as `bob` from a second client | Same as step 4 for `bob`; the server list shows two users with different background colors | S1, S3, S4 | Pass (window run on Linux: two users listed with different colors) |
-| 6 | Join with an empty username from a third client | READ-ONLY MODE banner shown, input and SEND disabled; server log shows an anonymous read-only connection; the server list does not change | C2, S5, A3, A9 | Pass (window run on Linux: banner shown, input and SEND disabled, anonymous connection logged, list unchanged) |
-| 7 | `alice` types `hello` and clicks SEND | `alice`, `bob` and `guest` all show `[time] alice: hello` with the same time | C3, S2, A1, I2 | Pass (window run on Linux) |
-| 8 | `bob` types `hi` and presses Enter | All three clients show `[time] bob: hi` | C3, S2 | Pass (window run on Linux, Enter key event) |
+| 1 | `mvn clean verify` at the root | Both modules build, all tests pass | T8, D1 | Pass on Windows: 30 server and 22 client tests. |
+| 2 | Start the server | Window opens with an activity log and an empty user list; log shows `Server Started` and `Waiting for Client...` | I1, S5 | Pass (packaged JAR on Windows). |
+| 3 | Start a client | Login screen appears with a username field and a Join button | C1, A4 | Pass (packaged JAR on Windows). |
+| 4 | Join as `alice` | Chat screen opens, input and SEND are enabled, status shows `Online` with a green circle; server log shows `Welcome alice`; `alice` appears in the server list | C1, C6, S3, S5 | Pass (Windows demonstration). |
+| 5 | Join as `bob` from a second client | Same as step 4 for `bob`; the server list shows two users with different background colors | S1, S3, S4 | Pass (Windows demonstration; multiple named users listed). |
+| 6 | Join with an empty username from a third client | READ-ONLY MODE banner shown, input and SEND disabled; server log shows an anonymous read-only connection; the server list does not change | C2, S5, A3, A9 | Pass (Windows demonstration; banner, disabled input, and server log verified). |
+| 7 | `alice` types `hello` and clicks SEND | `alice`, `bob` and `guest` all show `[time] alice: hello` with the same time | C3, S2, A1, I2 | Pass (Windows demonstration; all clients received the broadcast). |
+| 8 | `bob` types `hi` and presses Enter | All three clients show `[time] bob: hi` | C3, S2 | Pass (Windows demonstration; Enter submitted the message). |
 | 9 | `bob` presses Shift+Enter between two lines, then Enter | One message is sent, the line break shows as a space | C3 | Pass (window run on Linux) |
-| 10 | `alice` types `allUsers` | `alice` sees `Active users: alice, bob` (not `guest`); `bob` and `guest` see nothing new; the server log shows no chat message | C4, A3 | Pass (window run and JUnit) |
+| 10 | `alice` types `allUsers` | `alice` sees `Active users: alice, bob` (not `guest`); `bob` and `guest` see nothing new; the server log shows no chat message | C4, A3 | Pass (Windows demonstration and JUnit; response was requester-only). |
 | 11 | `alice` types `bye for now` | It is sent as an ordinary message (the command only works as the whole text) | C4, C5 | Pass (JUnit and console clients) |
-| 12 | `bob` types `bye` | `bob` shows `Offline` with a grey circle and cannot type; server log shows `bob left the chat`; `bob` leaves the server list | C5, C6, I3, S3 | Pass (window run: Offline, grey circle, input disabled; server log and list updated) |
-| 13 | A fourth client joins as `dave` and types `end` | Same as step 12 for `dave` | C5 | Pass (JUnit and console clients, command end) |
-| 14 | `alice` clicks LEAVE | Same as step 12 for `alice` | C5, C6 | Pass (window run on Linux) |
+| 12 | `bob` types `bye` | `bob` shows `Offline` with a grey circle and cannot type; server log shows `bob left the chat`; `bob` leaves the server list | C5, C6, I3, S3 | Pass (Windows demonstration; offline status and server list/log updated). |
+| 13 | A named client such as `carol` types `end` | Same as step 12 for that client | C5 | Pass (JUnit and Windows GUI demonstration; command `end`). |
+| 14 | `alice` clicks LEAVE | Same as step 12 for `alice` | C5, C6 | Pass (Windows demonstration; Offline state and server log/list updated). |
 | 15 | Close the window of a connected client with the window button | The server removes the user from the list and logs the departure | C5, S3 | Pass (window run: close request on the client window, server logged `gina left the chat`) |
 | 16 | Stop the server (close its window) while clients are connected | Clients show `Offline` with the message that the connection was lost | C6, I3 | Pass (window run: closing the server window turned the connected client window Offline with `Connection to the server was lost.`, input disabled) |
 | 17 | Start a client while no server runs | The login screen shows a readable error and stays usable | Robustness | Pass (window run on Linux: readable error) |
@@ -50,4 +52,4 @@ Automated checks: `mvn clean verify` at the repository root runs the JUnit tests
 | 24 | 50 clients send 20 messages each at the same time | Every client receives every message; no server error | S1, S2, T4 | Pass (JUnit stress test, run three times) |
 | 25 | Check that a handler runs on a virtual thread | `Thread.currentThread().isVirtual()` is true in the client handler | T4 | Pass (JUnit) |
 | 26 | Search the model, config and console packages for `javafx` | No result; the console server and console client run on the same model | T6 | Pass (text search: no result) |
-| 27 | Run `java -jar TCPServer.jar` and `java -jar TCPClient.jar localhost 3000` from a new folder with the two `.properties` files | Both start | T7, D2 | Partly: hand-built JARs started on Linux. The Maven-built JARs: to run on Windows. |
+| 27 | Run `java -jar TCPServer.jar` and `java -jar TCPClient.jar localhost 3000` from a new folder with the two `.properties` files | Both start | T7, D2 | Pass: packaged JARs launched on Windows; the extracted archive also rebuilt successfully. |

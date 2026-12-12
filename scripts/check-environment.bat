@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal EnableDelayedExpansion
 rem Checks that this computer can build and run the TCP chat project.
 echo === Environment check for the TCP chat project ===
 set FAIL=0
@@ -10,10 +10,10 @@ if errorlevel 1 (
   set FAIL=1
 ) else (
   for /f "tokens=3" %%v in ('java -version 2^>^&1 ^| findstr /i "version"') do set JV=%%~v
-  echo Java version: %JV%
-  echo %JV% | findstr /b "21" >nul
+  echo Java version: !JV!
+  echo !JV! | findstr /b "21" >nul
   if errorlevel 1 (
-    echo [FAIL] Java 21 is required, but %JV% was found
+    echo [FAIL] Java 21 is required, but !JV! was found
     set FAIL=1
   ) else (
     echo [ OK ] Java 21

@@ -1,6 +1,6 @@
 # Demo video guide (3 minutes)
 
-The video has **not been recorded yet**. This guide prepares everything for the recording; the script with timings is in `demo-video-script.md`.
+The genuine Windows demonstration is recorded as [`AliLamididi_project1_demo.mp4`](./AliLamididi_project1_demo.mp4). It shows the packaged server and four clients, including read-only mode, broadcast messages, `allUsers`, `bye`, `end`, and LEAVE. The file is 3:41; this exceeds the guide's intended 3:00 ceiling, so trim it if the course enforces that limit.
 
 ## 1. Before recording
 
@@ -55,12 +55,10 @@ Optional, to show the window-less server in the walkthrough: `java -jar TCPServe
 **2:55–3:00 – Close**
 "The source, JARs, diagrams and tests are in the repository. Thank you."
 
-## 4. Recording checklist
+## 4. Actual recording status
 
-- [ ] JARs built and started once before recording
-- [ ] Server window and three client windows arranged side by side
-- [ ] Microphone level tested
-- [ ] Recording shows the whole screen, not one window only
-- [ ] Total length at most 3:00
-- [ ] File saved as `AliLamididi_project1_demo.mp4` and watched once from start to end
-- [ ] Video link or file added to the submission
+- [x] Packaged JARs were built and launched for the demonstration.
+- [x] Full-screen capture was selected (1920x1200).
+- [x] File saved as `AliLamididi_project1_demo.mp4` and linked from the README.
+- [ ] Runtime at most 3:00: current recording is 3:41; trim it if the course enforces the limit.
+- [ ] Playback reviewed from start to finish.
