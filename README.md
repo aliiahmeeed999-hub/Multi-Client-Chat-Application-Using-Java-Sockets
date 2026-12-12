@@ -36,6 +36,8 @@ JDK 21 and Maven 3.9 or newer. JavaFX 21 is downloaded by Maven.
 
 ## Build
 
+On Windows, `scripts\check-environment.bat` checks Java 21, `JAVA_HOME`, Maven and Git first.
+
 ```
 mvn clean verify          # compiles both modules and runs the tests
 scripts\package.bat       # Windows: builds both JARs and copies them to artifacts\

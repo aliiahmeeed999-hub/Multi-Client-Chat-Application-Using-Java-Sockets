@@ -1,6 +1,11 @@
 @echo off
 rem Builds both executable JARs and gathers them, with their settings files, in the artifacts folder.
 cd /d "%~dp0.."
+where mvn >nul 2>nul
+if errorlevel 1 (
+  echo mvn was not found on PATH. Run scripts\check-environment.bat first.
+  exit /b 1
+)
 call mvn clean package
 if errorlevel 1 exit /b 1
 if not exist artifacts mkdir artifacts
