@@ -59,6 +59,24 @@ public class ServerApp extends Application implements ServerListener {
 
     @Override
     public void start(Stage stage) {
+        Scene scene = new Scene(buildLayout(), 780, 460);
+        scene.getStylesheets().add(getClass().getResource("/server.css").toExternalForm());
+        stage.setTitle("Chat Server");
+        stage.setScene(scene);
+        stage.setOnCloseRequest(event -> shutdown());
+        stage.show();
+
+        server = new ChatServer(pendingConfig.host(), pendingConfig.port(), this);
+        try {
+            server.start();
+        } catch (IOException e) {
+            status.setText("Not running");
+            appendLog("ERROR: " + e.getMessage());
+        }
+    }
+
+    /** Builds the window content: title and status on top, the user list on the left, the log on the right. */
+    private GridPane buildLayout() {
         Label title = new Label("Chat Server");
         title.getStyleClass().add("title");
         status = new Label("Starting...");
@@ -97,21 +115,7 @@ public class ServerApp extends Application implements ServerListener {
         RowConstraints grow = new RowConstraints();
         grow.setVgrow(Priority.ALWAYS);
         root.getRowConstraints().addAll(new RowConstraints(), new RowConstraints(), grow);
-
-        Scene scene = new Scene(root, 780, 460);
-        scene.getStylesheets().add(getClass().getResource("/server.css").toExternalForm());
-        stage.setTitle("Chat Server");
-        stage.setScene(scene);
-        stage.setOnCloseRequest(event -> shutdown());
-        stage.show();
-
-        server = new ChatServer(pendingConfig.host(), pendingConfig.port(), this);
-        try {
-            server.start();
-        } catch (IOException e) {
-            status.setText("Not running");
-            appendLog("ERROR: " + e.getMessage());
-        }
+        return root;
     }
 
     @Override
@@ -127,6 +131,11 @@ public class ServerApp extends Application implements ServerListener {
 
     private void appendLog(String text) {
         log.appendText("[" + LocalTime.now().format(TIME) + "] " + text + "\n");
+    }
+
+    /** A chat line already starts with its own time, so it is logged as it is. */
+    private void appendChatLine(String formattedMessage) {
+        log.appendText(formattedMessage + "\n");
     }
 
     /** Random-looking but clearly different colors: the hue advances by about the golden angle plus a random jitter. */
@@ -173,7 +182,7 @@ public class ServerApp extends Application implements ServerListener {
     }
 
     @Override public void messageDistributed(String formattedMessage) {
-        Platform.runLater(() -> appendLog(formattedMessage));
+        Platform.runLater(() -> appendChatLine(formattedMessage));
     }
 
     @Override public void error(String message) {

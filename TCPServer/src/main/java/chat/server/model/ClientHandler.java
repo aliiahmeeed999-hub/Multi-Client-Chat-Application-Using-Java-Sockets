@@ -44,7 +44,6 @@ public class ClientHandler implements Runnable {
 
     @Override
     public void run() {
-        System.out.println("[debug] handler thread virtual=" + Thread.currentThread().isVirtual());
         try {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
@@ -87,7 +86,6 @@ public class ClientHandler implements Runnable {
         String raw;
         while ((raw = in.readLine()) != null) {
             Protocol.Line line = Protocol.parse(raw);
-            listener.lineReceived(id, raw);
             switch (line.command()) {
                 case Protocol.MSG -> onMessage(line.argument());
                 case Protocol.USERS -> onUsers();

@@ -61,8 +61,8 @@ public class ChatServer {
     public ClientRegistry registry() { return registry; }
 
     private void acceptLoop() {
+        listener.waitingForClient();
         while (running) {
-            listener.waitingForClient();
             try {
                 Socket socket = serverSocket.accept();
                 clientExecutor.submit(new ClientHandler(nextId.getAndIncrement(), socket, registry, formatter, listener));

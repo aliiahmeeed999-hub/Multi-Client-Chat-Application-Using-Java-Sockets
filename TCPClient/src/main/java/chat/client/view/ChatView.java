@@ -48,7 +48,17 @@ public class ChatView extends GridPane {
         setPadding(new Insets(14));
         setHgap(10);
         setVgap(10);
+        buildLayout(serverText);
+        wireActions(onLeave);
 
+        if (readOnly) {
+            inputArea.setDisable(true);
+            sendButton.setDisable(true);
+        }
+    }
+
+    /** Creates the controls and places them on the grid. */
+    private void buildLayout(String serverText) {
         Label title = new Label(readOnly ? "Chat (read-only)" : "Chat as " + username);
         title.getStyleClass().add("title");
         statusCircle.setId("statusCircle");
@@ -100,7 +110,10 @@ public class ChatView extends GridPane {
         RowConstraints grow = new RowConstraints();
         grow.setVgrow(Priority.ALWAYS);
         getRowConstraints().addAll(fixed, fixed, fixed, grow, fixed, fixed);
+    }
 
+    /** Connects the buttons and the Enter key to the handlers. */
+    private void wireActions(Runnable onLeave) {
         sendButton.setOnAction(event -> sendTyped());
         leaveButton.setOnAction(event -> onLeave.run());
         inputArea.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
@@ -113,11 +126,6 @@ public class ChatView extends GridPane {
                 event.consume();
             }
         });
-
-        if (readOnly) {
-            inputArea.setDisable(true);
-            sendButton.setDisable(true);
-        }
     }
 
     private void sendTyped() {

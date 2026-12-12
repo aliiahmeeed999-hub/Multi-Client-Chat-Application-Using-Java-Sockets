@@ -20,8 +20,8 @@ public class ConsoleServerListener implements ServerListener {
     @Override public void readOnlyClientJoined(long id) { print(ServerMessages.readOnlyJoined()); }
     @Override public void userLeft(long id, String username) { print(ServerMessages.left(username)); }
     @Override public void readOnlyClientLeft(long id) { print(ServerMessages.readOnlyLeft()); }
-    @Override public void messageDistributed(String formattedMessage) { print(formattedMessage); }
+    /** A chat line already starts with its own time, so it is printed as it is. */
+    @Override public void messageDistributed(String formattedMessage) { System.out.println(formattedMessage); }
     @Override public void error(String message) { print("ERROR: " + message); }
     @Override public void serverStopped() { print(ServerMessages.stopped()); }
-    @Override public void lineReceived(long id, String line) { print("client #" + id + " sent: " + line); }
 }

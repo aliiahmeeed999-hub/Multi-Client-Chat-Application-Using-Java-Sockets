@@ -16,7 +16,4 @@ public interface ServerListener {
     void messageDistributed(String formattedMessage);
     void error(String message);
     void serverStopped();
-
-    /** Temporary: reports every raw line received (used while the messaging is not implemented yet). */
-    default void lineReceived(long id, String line) { }
 }
