@@ -36,7 +36,7 @@ Automated checks: `mvn clean verify` at the repository root runs the JUnit tests
 | 17 | Start a client while no server runs | The login screen shows a readable error and stays usable | Robustness | Pass (window run on Linux: readable error) |
 | 18 | Start a server while its port is in use | The server window shows a clear error in the log; no crash | Robustness | Pass (JUnit: readable message). Window display: to try by hand. |
 | 19 | Join as `alice` from two clients | Both are accepted (decision A5); write down what the server list shows | A5 | Pass: both accepted and both listed (JUnit, decision A5) |
-| 20 | Send a very long message, accented characters and emoji | Delivered unchanged to all clients | S2 | Pass (real sockets: accents, Arabic, emoji and a 1000-character message arrive unchanged) |
+| 20 | Send a very long message, accented characters and emoji | Delivered unchanged to all clients | S2 | Pass (real sockets: accents, Arabic, emoji and a message of more than 900 characters arrive unchanged; the 1000-character client limit is covered by a JUnit test) |
 | 21 | Put `server.port=4000` in `server.properties` and `server.port=4000` in `client.properties` next to the JARs, restart both | The server listens on 4000 and the client connects to 4000, with no rebuild | T5 | Pass (hand-built JARs run from a new folder, settings files next to them changed to 4000, no rebuild) |
 | 22 | Start the client with arguments `localhost 4000` while `client.properties` says 3000 | The client connects to 4000 | T5, T7 | Pass (arguments override client.properties) |
 | 23 | Start the client with `localhost abc` or with one argument | A usage message is printed and the client exits | T7 | Pass (usage message, exit code 1) |
