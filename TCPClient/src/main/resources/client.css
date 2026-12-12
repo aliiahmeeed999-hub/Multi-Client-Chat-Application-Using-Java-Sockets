@@ -19,6 +19,10 @@
     -fx-text-fill: #7a5b00;
     -fx-padding: 8 10 8 10;
     -fx-font-weight: bold;
+    -fx-background-radius: 4;
+}
+.status-box {
+    -fx-alignment: center-right;
 }
 .status-circle.online {
     -fx-fill: #2e9e44;
@@ -26,24 +30,50 @@
 .status-circle.offline {
     -fx-fill: #9aa3ad;
 }
-.status-box {
-    -fx-alignment: center-right;
+
+/* history: no striped empty rows, one soft bubble per line */
+#historyList {
+    -fx-background-color: white;
+    -fx-border-color: #d5dbe1;
+}
+#historyList .list-cell,
+#historyList .list-cell:odd,
+#historyList .list-cell:even,
+#historyList .list-cell:filled:hover,
+#historyList .list-cell:filled:selected {
+    -fx-background-color: transparent;
+    -fx-padding: 3 8 3 8;
+}
+.line {
+    -fx-padding: 5 10 5 10;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
 }
 .line.own {
-    -fx-text-fill: #1d3557;
+    -fx-background-color: #dcebff;
+    -fx-text-fill: #12315c;
     -fx-font-weight: bold;
 }
 .line.other {
+    -fx-background-color: #eef1f4;
     -fx-text-fill: #222222;
 }
 .line.system {
     -fx-text-fill: #6b7785;
     -fx-font-style: italic;
+    -fx-padding: 2 10 2 10;
+}
+
+#inputArea {
+    -fx-font-size: 13px;
 }
 .send {
     -fx-background-color: #1d6fd1;
     -fx-text-fill: white;
     -fx-font-weight: bold;
+}
+.send:disabled, .leave:disabled {
+    -fx-opacity: 0.45;
 }
 .leave {
     -fx-background-color: #c0392b;

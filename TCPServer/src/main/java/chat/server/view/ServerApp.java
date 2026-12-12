@@ -63,6 +63,8 @@ public class ServerApp extends Application implements ServerListener {
         scene.getStylesheets().add(getClass().getResource("/server.css").toExternalForm());
         stage.setTitle("Chat Server");
         stage.setScene(scene);
+        stage.setMinWidth(560);
+        stage.setMinHeight(320);
         stage.setOnCloseRequest(event -> shutdown());
         stage.show();
 

@@ -55,6 +55,8 @@ public class ClientApp extends Application implements ClientListener {
         Scene scene = new Scene(root, width, height);
         scene.getStylesheets().add(getClass().getResource("/client.css").toExternalForm());
         stage.setScene(scene);
+        stage.setMinWidth(420);
+        stage.setMinHeight(width < 500 ? 300 : 420);
     }
 
     private void showLogin() {

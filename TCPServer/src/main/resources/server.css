@@ -23,6 +23,9 @@
 #userList .list-cell:empty {
     -fx-background-color: transparent;
 }
+#userList {
+    -fx-background-color: white;
+}
 #activityLog {
     -fx-font-family: "Consolas", "DejaVu Sans Mono", monospace;
     -fx-font-size: 12px;
