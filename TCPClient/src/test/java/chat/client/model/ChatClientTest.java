@@ -152,6 +152,24 @@ class ChatClientTest {
         assertNull(server.received.poll(300, TimeUnit.MILLISECONDS), "nothing may reach the server");
     }
 
+    @Test void messageLongerThanTheLimitIsNotSent() throws Exception {
+        joinAs("alice", "WELCOME alice");
+        server.nextReceived();
+        client.send("x".repeat(Protocol.MAX_MESSAGE_LENGTH + 1));
+        assertEquals("notice:Message too long (maximum 1000 characters).", listener.next());
+        client.send("x".repeat(Protocol.MAX_MESSAGE_LENGTH));
+        assertEquals("MSG " + "x".repeat(Protocol.MAX_MESSAGE_LENGTH), server.nextReceived());
+    }
+
+    @Test void messagesTypedBeforeByeAreSentBeforeIt() throws Exception {
+        joinAs("alice", "WELCOME alice");
+        server.nextReceived();
+        for (int i = 0; i < 20; i++) client.send("m" + i);
+        client.send("bye");
+        for (int i = 0; i < 20; i++) assertEquals("MSG m" + i, server.nextReceived());
+        assertEquals("BYE", server.nextReceived());
+    }
+
     @Test void lostConnectionIsReportedOnce() throws Exception {
         joinAs("alice", "WELCOME alice");
         server.nextReceived();

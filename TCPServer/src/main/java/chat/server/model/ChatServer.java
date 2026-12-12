@@ -25,12 +25,16 @@ public class ChatServer {
     private ExecutorService clientExecutor;
     private Thread acceptThread;
     private volatile boolean running;
+    private int handshakeTimeoutMs = 10_000;
 
     public ChatServer(String host, int port, ServerListener listener) {
         this.host = host;
         this.requestedPort = port;
         this.listener = listener;
     }
+
+    /** For tests: how long a new connection may stay silent before sending JOIN. */
+    void setHandshakeTimeoutMs(int milliseconds) { this.handshakeTimeoutMs = milliseconds; }
 
     /** Binds the port and starts accepting clients. Throws if the port cannot be used. */
     public synchronized void start() throws IOException {
@@ -65,7 +69,7 @@ public class ChatServer {
         while (running) {
             try {
                 Socket socket = serverSocket.accept();
-                clientExecutor.submit(new ClientHandler(nextId.getAndIncrement(), socket, registry, formatter, listener));
+                clientExecutor.submit(new ClientHandler(nextId.getAndIncrement(), socket, registry, formatter, listener, handshakeTimeoutMs));
             } catch (IOException e) {
                 if (running) {
                     listener.error("Accepting connections failed: " + e.getMessage());

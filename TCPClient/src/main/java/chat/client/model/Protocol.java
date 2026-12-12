@@ -15,6 +15,9 @@ public final class Protocol {
     public static final String CHAT = "CHAT";
     public static final String ERROR = "ERROR";
 
+    /** Longest chat message the client sends; the server refuses lines of more than 2000 characters. */
+    public static final int MAX_MESSAGE_LENGTH = 1000;
+
     /** A parsed protocol line: the first word and the rest of the line. */
     public record Line(String command, String argument) { }
 

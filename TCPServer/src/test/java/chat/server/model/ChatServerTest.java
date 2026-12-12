@@ -135,6 +135,47 @@ class ChatServerTest {
     }
 
     @Test
+    void invalidUsernamesAreRefused() throws Exception {
+        for (String bad : new String[] {"a,b", "fake: sender", "x".repeat(21), "tab\tname"}) {
+            try (TestClient c = connect("JOIN " + bad)) {
+                String reply = c.read();
+                assertTrue(reply != null && reply.startsWith("ERROR Invalid username"), bad + " -> " + reply);
+                assertTrue(c.isClosedByServer());
+            }
+        }
+        assertEquals(0, server.registry().size());
+    }
+
+    @Test
+    void aLineLongerThanTheLimitClosesTheConnection() throws Exception {
+        try (TestClient alice = connect("JOIN alice")) {
+            alice.read();
+            alice.send("MSG " + "x".repeat(Protocol.MAX_LINE_LENGTH + 10));
+            assertEquals("ERROR Line too long.", alice.read());
+            assertTrue(alice.isClosedByServer());
+            assertTrue(RecordingListener.await(() -> listener.events.contains("left:alice")));
+        }
+    }
+
+    @Test
+    void windowsLineEndingsAreAccepted() throws Exception {
+        try (TestClient alice = connect("JOIN alice")) {
+            alice.read();
+            alice.send("MSG hello\r");
+            assertTrue(alice.read().endsWith("alice: hello"));
+        }
+    }
+
+    @Test
+    void aConnectionThatNeverJoinsIsDropped() throws Exception {
+        server.setHandshakeTimeoutMs(300);
+        try (TestClient silent = new TestClient(server.port())) {
+            assertEquals("ERROR No JOIN received in time.", silent.read());
+            assertTrue(silent.isClosedByServer());
+        }
+    }
+
+    @Test
     void clientsAreServedOnVirtualThreads() throws Exception {
         try (TestClient alice = connect("JOIN alice")) {
             alice.read();

@@ -53,3 +53,10 @@ client  MSG hello             server  ERROR Read-only mode: you cannot send mess
 - **Line breaks in chat text:** a message cannot contain a line break. The client replaces line breaks with a space before sending.
 - **Protocol words inside chat text:** the server reads the command only from the first word of a line, and chat text always follows `MSG `. A user who types `USERS` as part of a message, or `MSG USERS`, only produces a chat message containing that text.
 - **Duplicate usernames:** not handled (A5); both clients are accepted.
+
+## Limits
+
+- **Username:** 1 to 20 characters, without commas, colons or control characters. A bad username is refused with `ERROR Invalid username: ...` and the connection is closed. An empty username is not an error: it means read-only mode.
+- **Line length:** at most 2000 characters. A longer line gets `ERROR Line too long.` and the connection is closed. The client refuses to send chat messages longer than 1000 characters.
+- **Handshake:** a connection must send `JOIN` within 10 seconds, otherwise it gets `ERROR No JOIN received in time.` and is closed.
+- **Line endings:** `\n`, or `\r\n` (the carriage return is dropped).

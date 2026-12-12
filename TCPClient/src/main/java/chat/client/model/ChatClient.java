@@ -13,6 +13,11 @@ import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -30,6 +35,12 @@ public class ChatClient {
     private final int port;
     private final ClientListener listener;
     private final AtomicBoolean connected = new AtomicBoolean(false);
+    /** All writes after the handshake go through this single thread: the UI never blocks on the network and lines stay in order. */
+    private final ExecutorService writer = Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "client-writer");
+        thread.setDaemon(true);
+        return thread;
+    });
 
     private Socket socket;
     private BufferedReader in;
@@ -128,6 +139,8 @@ public class ChatClient {
             case MESSAGE -> {
                 if (readOnly) {
                     listener.serverNotice("Read-only mode: you cannot send messages.");
+                } else if (command.text().length() > Protocol.MAX_MESSAGE_LENGTH) {
+                    listener.serverNotice("Message too long (maximum " + Protocol.MAX_MESSAGE_LENGTH + " characters).");
                 } else {
                     // a protocol message is one line, so line breaks typed in a text area become spaces
                     sendLine(Protocol.build(Protocol.MSG, command.text().replaceAll("\\R+", " ")));
@@ -141,10 +154,18 @@ public class ChatClient {
         if (!connected.compareAndSet(true, false)) {
             return;
         }
+        // BYE goes through the writer so it cannot overtake messages typed just before it
+        Future<?> goodbye = writer.submit(() -> {
+            try {
+                writeLine(Protocol.BYE);
+            } catch (IOException ignored) {
+                // the server is already gone: closing is all that is left to do
+            }
+        });
         try {
-            writeLine(Protocol.BYE);
-        } catch (IOException ignored) {
-            // the server is already gone: closing is all that is left to do
+            goodbye.get(1, TimeUnit.SECONDS);
+        } catch (Exception ignored) {
+            // the server is not answering: close anyway
         }
         closeSocket();
         listener.disconnected("You left the chat.");
@@ -152,9 +173,15 @@ public class ChatClient {
 
     private void sendLine(String line) {
         try {
-            writeLine(line);
-        } catch (IOException e) {
-            connectionEnded("Connection to the server was lost.");
+            writer.execute(() -> {
+                try {
+                    writeLine(line);
+                } catch (IOException e) {
+                    connectionEnded("Connection to the server was lost.");
+                }
+            });
+        } catch (RejectedExecutionException ignored) {
+            // already disconnected
         }
     }
 
@@ -173,6 +200,7 @@ public class ChatClient {
     }
 
     private void closeSocket() {
+        writer.shutdown();
         try {
             if (socket != null) {
                 socket.close();

@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalTime;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -20,6 +21,7 @@ public class ClientHandler implements Runnable {
     private final ClientRegistry registry;
     private final MessageFormatter formatter;
     private final ServerListener listener;
+    private final int handshakeTimeoutMs;
     private final AtomicBoolean left = new AtomicBoolean(false);
 
     private BufferedReader in;
@@ -28,6 +30,13 @@ public class ClientHandler implements Runnable {
     private volatile boolean registered;
 
     public ClientHandler(long id, Socket socket, ClientRegistry registry, MessageFormatter formatter, ServerListener listener) {
+        this(id, socket, registry, formatter, listener, 10_000);
+    }
+
+    /** The handshake timeout is how long a new connection may stay silent before it must send JOIN. */
+    public ClientHandler(long id, Socket socket, ClientRegistry registry, MessageFormatter formatter,
+                         ServerListener listener, int handshakeTimeoutMs) {
+        this.handshakeTimeoutMs = handshakeTimeoutMs;
         this.id = id;
         this.socket = socket;
         this.registry = registry;
@@ -47,9 +56,15 @@ public class ClientHandler implements Runnable {
         try {
             in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             out = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+            socket.setSoTimeout(handshakeTimeoutMs);
             if (handshake()) {
+                socket.setSoTimeout(0);
                 commandLoop();
             }
+        } catch (Protocol.LineTooLongException e) {
+            send(Protocol.build(Protocol.ERROR, "Line too long."));
+        } catch (SocketTimeoutException e) {
+            send(Protocol.build(Protocol.ERROR, "No JOIN received in time."));
         } catch (IOException e) {
             // the client vanished: treated like a disconnection (see leave())
         } finally {
@@ -59,7 +74,7 @@ public class ClientHandler implements Runnable {
 
     /** First line must be JOIN, with or without a username. */
     private boolean handshake() throws IOException {
-        String first = in.readLine();
+        String first = Protocol.readLine(in);
         if (first == null) {
             return false;
         }
@@ -69,6 +84,11 @@ public class ClientHandler implements Runnable {
             return false;
         }
         String name = line.argument().trim();
+        if (!name.isEmpty() && !Protocol.isValidUsername(name)) {
+            send(Protocol.build(Protocol.ERROR, "Invalid username: use 1 to " + Protocol.MAX_USERNAME_LENGTH
+                    + " characters, without commas, colons or control characters."));
+            return false;
+        }
         username = name.isEmpty() ? null : name;
         registry.add(this);
         registered = true;
@@ -84,7 +104,7 @@ public class ClientHandler implements Runnable {
 
     private void commandLoop() throws IOException {
         String raw;
-        while ((raw = in.readLine()) != null) {
+        while ((raw = Protocol.readLine(in)) != null) {
             Protocol.Line line = Protocol.parse(raw);
             switch (line.command()) {
                 case Protocol.MSG -> onMessage(line.argument());
